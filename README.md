@@ -66,8 +66,10 @@ python -m venv .venv
 # Windows:  .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
 
-# 3. Install dependencies
-pip install -r requirements.txt
+# 3. Install the app and its dependencies
+#    (editable install registers the `elecshop` command and pulls in
+#     rich / mysql-connector-python / python-dotenv from pyproject.toml)
+pip install -e .
 
 # 4. Configure your environment
 cp .env.example .env        # Windows: copy .env.example .env

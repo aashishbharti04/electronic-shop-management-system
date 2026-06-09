@@ -19,8 +19,11 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 ## 2. Install dependencies
 
 ```bash
-pip install -r requirements-dev.txt   # runtime + lint/test tools
+pip install -e ".[dev]"   # editable install: the app + runtime + lint/test tools
 ```
+
+This registers the `elecshop` command and puts the package on `sys.path`, so
+`python -m elecshop` and `elecshop` both work from any directory.
 
 ## 3. Configure environment
 

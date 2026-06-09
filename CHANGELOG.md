@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Docker support:** production `Dockerfile` (slim base, non-root user, cached
+  dependency layer), `.dockerignore`, and a `docker-compose.yml` that runs the
+  app alongside a health-checked MySQL 8 database.
+
+### Fixed
+- **Docs:** install instructions only installed dependencies, never the
+  `elecshop` package itself, so a fresh clone failed with
+  `No module named elecshop`. README / CONTRIBUTING / DEVELOPMENT now use an
+  editable install (`pip install -e .` / `pip install -e ".[dev]"`), so both
+  `python -m elecshop` and the `elecshop` command work from any directory.
+
 ## [2.0.0] — 2026-06-09
 
 A complete, backward-compatible-in-features rewrite of the original Class-12

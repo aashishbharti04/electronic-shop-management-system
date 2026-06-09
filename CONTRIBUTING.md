@@ -16,7 +16,7 @@ cd electronic-shop-management-system
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
-pip install -r requirements-dev.txt
+pip install -e ".[dev]"        # editable install: app + runtime + dev tools
 cp .env.example .env           # configure DB + ADMIN_SECRET
 ```
 

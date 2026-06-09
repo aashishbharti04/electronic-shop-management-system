@@ -1,0 +1,43 @@
+# Ready-to-run stack: the app plus a MySQL 8 database on a shared network.
+#
+#   docker compose run --rm app --init-db    # one-off: create schema + demo data
+#   docker compose run --rm app              # interactive shop menu
+#
+# Configuration comes from your local .env (copy from .env.example first).
+# DB_HOST is overridden to `db` so the app reaches the database container.
+
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-electronics}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Point the app at the database service rather than localhost.
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+      DB_NAME: ${DB_NAME:-electronics}
+      ADMIN_SECRET: ${ADMIN_SECRET:-change-me}
+    # Keep STDIN open + allocate a TTY so the interactive Rich UI works.
+    stdin_open: true
+    tty: true
+
+volumes:
+  db-data:

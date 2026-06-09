@@ -51,17 +51,9 @@ etc.). Recommendations:
 
 ## Docker (optional)
 
-A minimal image:
-
-```dockerfile
-FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-RUN pip install --no-cache-dir .
-ENTRYPOINT ["elecshop"]
-```
+A production-ready [`Dockerfile`](../Dockerfile) and
+[`.dockerignore`](../.dockerignore) ship with the repo (slim base image,
+non-root user, cached dependency layer):
 
 ```bash
 docker build -t elecshop .
@@ -69,8 +61,21 @@ docker run --rm -it --env-file .env elecshop          # interactive app
 docker run --rm --env-file .env elecshop --init-db    # one-off init
 ```
 
-> The container needs network access to your MySQL host. For local testing,
-> run MySQL in a sibling container and connect over a shared Docker network.
+> The container needs network access to your MySQL host.
+
+### Full stack with docker compose
+
+For local testing, [`docker-compose.yml`](../docker-compose.yml) brings up the
+app **and** a MySQL 8 database on a shared network — the app's `DB_HOST` is set
+to the `db` service automatically, and it waits for the database to pass its
+health check before starting:
+
+```bash
+cp .env.example .env                       # set DB_PASSWORD + ADMIN_SECRET
+docker compose run --rm app --init-db      # first run: schema + demo data
+docker compose run --rm app                # interactive shop menu
+docker compose down -v                     # stop and remove the DB volume
+```
 
 ## Continuous Delivery
 

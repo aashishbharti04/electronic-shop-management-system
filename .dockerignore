@@ -1,0 +1,25 @@
+# Keep the build context small and free of secrets / local cruft.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+build
+dist
+*.egg-info
+
+# Never ship local secrets into an image.
+.env
+
+# Docs, tests and legacy code are not needed at runtime.
+docs
+tests
+legacy
+assets
+*.md
+!README.md
