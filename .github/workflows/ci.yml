@@ -64,8 +64,12 @@ jobs:
         run: python -m build
       - name: Verify package imports
         run: |
-          pip install dist/*.whl
+          pip install "$(echo dist/*.whl)[web]"
           python -c "import elecshop; print('elecshop', elecshop.__version__, 'OK')"
+      - name: Verify web templates are packaged
+        run: |
+          python -c "from pathlib import Path; import elecshop.web; p = Path(elecshop.web.__file__).parent / 'templates' / 'base.html'; assert p.exists(), p; print('templates packaged OK')"
+          python -c "from elecshop.web.app import create_app; create_app(); print('web app builds OK')"
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v4
         with:

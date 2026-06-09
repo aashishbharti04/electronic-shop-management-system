@@ -39,16 +39,26 @@ electronic-shop-management-system/
 │       │   ├── auth.py         # accounts & authentication
 │       │   ├── inventory.py    # stock & products
 │       │   └── sales.py        # purchasing
-│       └── ui/
-│           ├── __init__.py
-│           ├── console.py      # Rich console + dark/light themes
-│           ├── components.py   # banner, footer, tables, states
-│           └── prompts.py      # validated, re-prompting input
+│       ├── ui/                 # terminal presentation (Rich)
+│       │   ├── __init__.py
+│       │   ├── console.py      # Rich console + dark/light themes
+│       │   ├── components.py   # banner, footer, tables, states
+│       │   └── prompts.py      # validated, re-prompting input
+│       └── web/                # web presentation (FastAPI + Jinja2)
+│           ├── __init__.py     # create_app()
+│           ├── __main__.py     # `python -m elecshop.web`
+│           ├── app.py          # app factory, middleware, error handlers
+│           ├── server.py       # uvicorn launcher / `elecshop-web`
+│           ├── deps.py         # per-request services, session, CSRF, render
+│           ├── routes/         # shop, auth, stock route handlers
+│           ├── templates/      # Jinja2 pages + partials
+│           └── static/         # CSS design system, JS, favicon
 ├── tests/
 │   ├── conftest.py             # in-memory fake repositories & fixtures
 │   ├── test_security.py
 │   ├── test_validation.py
-│   └── test_services.py
+│   ├── test_services.py
+│   └── test_web.py             # web routes via TestClient (no MySQL)
 ├── .env.example                # configuration template (copy to .env)
 ├── .gitignore
 ├── CHANGELOG.md
@@ -57,8 +67,11 @@ electronic-shop-management-system/
 ├── LICENSE                      # MIT
 ├── README.md
 ├── SECURITY.md
+├── Dockerfile                  # container image (CLI + web)
+├── docker-compose.yml          # app + web + MySQL stack
 ├── pyproject.toml              # packaging + ruff/black/pytest config
 ├── requirements.txt            # runtime dependencies
+├── requirements-web.txt        # web frontend dependencies
 └── requirements-dev.txt        # dev/test dependencies
 ```
 

@@ -39,6 +39,30 @@ elecshop --init-db
 elecshop --init-db --no-seed
 ```
 
+## Deploying the web frontend
+
+The web app is a standard ASGI application (`elecshop.web.app:create_app`), so it
+runs behind any ASGI server / reverse proxy.
+
+```bash
+pip install ".[web]"                          # FastAPI + uvicorn + Jinja2
+export SESSION_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+export SESSION_HTTPS=true                      # behind HTTPS
+elecshop --init-db                             # first deploy only
+elecshop-web                                   # or: elecshop --serve --host 0.0.0.0
+```
+
+Production notes:
+
+- **Always set a stable `SESSION_SECRET`** — without it, an ephemeral key is
+  generated per process and every restart invalidates existing sessions.
+- Set **`SESSION_HTTPS=true`** when served over HTTPS so session cookies are
+  marked `Secure`. Terminate TLS at a reverse proxy (nginx/Caddy/Traefik).
+- For multiple workers, run via uvicorn/gunicorn, e.g.
+  `uvicorn --factory elecshop.web.app:create_app --host 0.0.0.0 --workers 4`.
+- A strict `Content-Security-Policy` and security headers are applied by the app
+  itself; the reverse proxy can add HSTS.
+
 ## Running against managed MySQL
 
 The app connects with `mysql-connector-python`. It works with any
@@ -73,9 +97,14 @@ health check before starting:
 ```bash
 cp .env.example .env                       # set DB_PASSWORD + ADMIN_SECRET
 docker compose run --rm app --init-db      # first run: schema + demo data
-docker compose run --rm app                # interactive shop menu
+docker compose run --rm app                # interactive terminal shop menu
+docker compose up web                      # web app → http://localhost:8000
 docker compose down -v                     # stop and remove the DB volume
 ```
+
+The compose file defines three services: **`db`** (MySQL 8, health-checked),
+**`app`** (the terminal app / `--init-db`) and **`web`** (the FastAPI frontend on
+port 8000). All share the same image and database.
 
 ## Continuous Delivery
 

@@ -1,10 +1,19 @@
 # Ready-to-run stack: the app plus a MySQL 8 database on a shared network.
 #
 #   docker compose run --rm app --init-db    # one-off: create schema + demo data
-#   docker compose run --rm app              # interactive shop menu
+#   docker compose run --rm app              # interactive terminal shop menu
+#   docker compose up web                    # web frontend at http://localhost:8000
 #
 # Configuration comes from your local .env (copy from .env.example first).
 # DB_HOST is overridden to `db` so the app reaches the database container.
+
+x-app-env: &app-env
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_USER: ${DB_USER:-root}
+  DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+  DB_NAME: ${DB_NAME:-electronics}
+  ADMIN_SECRET: ${ADMIN_SECRET:-change-me}
 
 services:
   db:
@@ -22,22 +31,32 @@ services:
       timeout: 5s
       retries: 10
 
+  # Terminal app — use for `--init-db` and the interactive Rich menu.
   app:
     build: .
     depends_on:
       db:
         condition: service_healthy
     environment:
-      # Point the app at the database service rather than localhost.
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
-      DB_NAME: ${DB_NAME:-electronics}
-      ADMIN_SECRET: ${ADMIN_SECRET:-change-me}
+      <<: *app-env
     # Keep STDIN open + allocate a TTY so the interactive Rich UI works.
     stdin_open: true
     tty: true
+
+  # Web frontend — FastAPI served on http://localhost:8000.
+  web:
+    build: .
+    command: ["--serve", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      WEB_HOST: 0.0.0.0
+      # Set a stable secret in .env for real deployments.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    ports:
+      - "8000:8000"
 
 volumes:
   db-data:

@@ -16,13 +16,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Install dependencies first so this layer is cached across code changes.
+# The ".[web]" extra adds FastAPI/uvicorn so the same image serves both the
+# terminal app (default) and the web frontend (`elecshop --serve`).
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install .
+RUN pip install ".[web]"
 
 # Run as an unprivileged user.
 RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
+EXPOSE 8000
+
 # `elecshop` is registered via [project.scripts] in pyproject.toml.
+# Default to the terminal app; compose overrides the command for the web service.
 ENTRYPOINT ["elecshop"]

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block description %}Browse {{ shop_name }}'s live electronics catalogue — real-time stock and pricing.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">{{ shop_name }}</span>
+    <h1>Quality electronics, <span class="grad">in stock</span> &amp; ready to ship.</h1>
+    <p class="lede">Browse the live catalogue, check real-time stock and buy in seconds —
+      all on a secure, open-source platform.</p>
+    <div class="hero-cta">
+      <a href="#catalogue" class="btn btn-primary btn-lg">Browse catalogue</a>
+      {% if not user %}<a href="/register" class="btn btn-ghost btn-lg">Create account</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-stats" aria-hidden="true">
+    <div class="stat"><strong>{{ total_count }}</strong><span>Products</span></div>
+    <div class="stat"><strong>100%</strong><span>Parameterised SQL</span></div>
+    <div class="stat"><strong>PBKDF2</strong><span>Hashed logins</span></div>
+  </div>
+</section>
+
+<section id="catalogue" class="catalogue">
+  <div class="section-head">
+    <h2>Product catalogue</h2>
+    <form class="search" action="/" method="get" role="search">
+      <label class="visually-hidden" for="q">Search products</label>
+      <input id="q" name="q" type="search" value="{{ query }}"
+             placeholder="Search by name or number…" autocomplete="off" />
+      <button class="btn btn-primary" type="submit">Search</button>
+      {% if query %}<a class="btn btn-ghost" href="/">Clear</a>{% endif %}
+    </form>
+  </div>
+
+  {% if products %}
+    <ul class="product-grid" data-grid>
+      {% for p in products %}{% include "partials/_product_card.html" %}{% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">📭</div>
+      {% if query %}
+        <h3>No products match “{{ query }}”.</h3>
+        <p>Try a different name or number.</p>
+        <a href="/" class="btn btn-primary">Show all products</a>
+      {% else %}
+        <h3>The catalogue is empty.</h3>
+        <p>Sign in and add products from <a href="/stock">Manage stock</a>.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

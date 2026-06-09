@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block description %}Manage your {{ shop_name }} account.{% endblock %}
+
+{% block content %}
+<section class="account">
+  <div class="section-head"><h1>Your account</h1></div>
+
+  <div class="card details-card">
+    <h2>{{ 'Employee' if identity.is_employee else 'User' }} details</h2>
+    <dl class="kv">
+      {% for label, value in details %}
+        <div class="kv-row"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+
+  <div class="card danger-card">
+    <h2>Danger zone</h2>
+    <p class="muted">Deleting your account is permanent and cannot be undone.</p>
+    <form action="/account/delete" method="post"
+          data-confirm="Permanently delete your account? This cannot be undone.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="btn btn-danger">Delete my account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

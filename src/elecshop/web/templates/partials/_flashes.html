@@ -1,0 +1,13 @@
+{% if flashes %}
+<div class="flash-region container" role="status" aria-live="polite">
+  {% for f in flashes %}
+  <div class="flash flash-{{ f.category }}" data-flash>
+    <span class="flash-icon" aria-hidden="true">
+      {{ '✔' if f.category == 'success' else ('✖' if f.category == 'error' else 'ℹ') }}
+    </span>
+    <p>{{ f.message }}</p>
+    <button class="flash-close" type="button" aria-label="Dismiss" data-flash-close>×</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

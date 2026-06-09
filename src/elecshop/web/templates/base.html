@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+
+  {% block head %}
+  <title>{% block title %}{{ shop_name }}{% endblock %} · {{ shop_name }}</title>
+  <meta name="description"
+        content="{% block description %}{{ shop_name }} — browse electronics, check live stock and buy online. A secure, open-source shop management system.{% endblock %}" />
+  {% endblock %}
+
+  <link rel="canonical" href="{{ request.url }}" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="{{ shop_name }}" />
+  <meta property="og:title" content="{{ self.title() }}" />
+  <meta property="og:description" content="{{ self.description() }}" />
+
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% include "partials/_navbar.html" %}
+
+  {% include "partials/_flashes.html" %}
+
+  <main id="main" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+
+  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Manage stock{% endblock %}
+{% block description %}Manage inventory at {{ shop_name }}.{% endblock %}
+
+{% block content %}
+<section class="stock">
+  <div class="section-head">
+    <h1>Manage stock</h1>
+    <p class="muted">Privileged actions require the shop’s admin secret.</p>
+  </div>
+
+  <div class="stock-grid">
+    <form action="/stock/add" method="post" class="card stock-form" data-loading-form>
+      <h2>Add stock</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="field">
+        <label for="add-no">Product number</label>
+        <input id="add-no" name="product_no" inputmode="numeric" pattern="\d{6}" maxlength="6"
+               placeholder="6 digits" required />
+      </div>
+      <div class="field">
+        <label for="add-qty">Quantity to add</label>
+        <input id="add-qty" name="quantity" type="number" min="1" value="1" required />
+      </div>
+      <div class="field">
+        <label for="add-secret">Admin secret</label>
+        <input id="add-secret" name="admin_secret" type="password" autocomplete="off" required />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Add stock</button>
+    </form>
+
+    <form action="/stock/new" method="post" class="card stock-form" data-loading-form>
+      <h2>Add new product</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="field">
+        <label for="new-no">Product number</label>
+        <input id="new-no" name="product_no" inputmode="numeric" pattern="\d{6}" maxlength="6"
+               placeholder="6 digits" required />
+      </div>
+      <div class="field">
+        <label for="new-name">Name</label>
+        <input id="new-name" name="name" placeholder="Product name" required />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="new-stock">Initial stock</label>
+          <input id="new-stock" name="stock" type="number" min="0" value="0" required />
+        </div>
+        <div class="field">
+          <label for="new-price">Price ({{ currency }})</label>
+          <input id="new-price" name="price" type="number" min="0" step="0.01" value="0.00" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-secret">Admin secret</label>
+        <input id="new-secret" name="admin_secret" type="password" autocomplete="off" required />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Add product</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Current inventory</h2>
+    {% if products %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th scope="col">No.</th><th scope="col">Name</th>
+                <th scope="col" class="num">Stock</th><th scope="col" class="num">Price ({{ currency }})</th></tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            {% set level = 'in' if p.stock > 10 else ('low' if p.stock > 0 else 'out') %}
+            <tr>
+              <td><a href="/product/{{ p.product_no }}">#{{ p.product_no }}</a></td>
+              <td>{{ p.name }}</td>
+              <td class="num"><span class="badge badge-{{ level }}">{{ p.stock }}</span></td>
+              <td class="num">{{ '%.2f'|format(p.price) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">📦</div>
+        <h3>No products yet</h3>
+        <p>Add your first product using the form above.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

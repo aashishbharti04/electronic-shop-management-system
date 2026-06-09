@@ -33,6 +33,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-seed", action="store_true", help="With --init-db, skip inserting demo products."
     )
+    parser.add_argument(
+        "--serve",
+        action="store_true",
+        help="Launch the web frontend (FastAPI) instead of the terminal app.",
+    )
+    parser.add_argument(
+        "--host", default=None, help="Web host to bind (with --serve). Default: 127.0.0.1."
+    )
+    parser.add_argument(
+        "--port", type=int, default=None, help="Web port (with --serve). Default: 8000."
+    )
+    parser.add_argument(
+        "--reload", action="store_true", help="With --serve, enable auto-reload (development)."
+    )
     parser.add_argument("--version", action="version", version=f"{APP_NAME} v{__version__}")
     return parser
 
@@ -52,6 +66,16 @@ def main(argv: list[str] | None = None) -> int:
         ui.success_state(
             console,
             f"Database ready. {inserted} demo product(s) inserted.",
+        )
+        return 0
+
+    if args.serve:
+        from .web.server import serve  # imported lazily so the CLI needs no web deps
+
+        serve(
+            host=args.host or config.web_host,
+            port=args.port or config.web_port,
+            reload=args.reload,
         )
         return 0
 

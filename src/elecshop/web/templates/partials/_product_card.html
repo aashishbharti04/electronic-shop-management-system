@@ -1,0 +1,18 @@
+{% set level = 'in' if p.stock > 10 else ('low' if p.stock > 0 else 'out') %}
+<li class="product-card">
+  <a class="product-link" href="/product/{{ p.product_no }}">
+    <div class="product-thumb" aria-hidden="true">{{ p.name[0]|upper }}</div>
+    <div class="product-body">
+      <h3 class="product-name">{{ p.name }}</h3>
+      <p class="product-no">#{{ p.product_no }}</p>
+      <div class="product-meta">
+        <span class="price">{{ currency }} {{ '%.2f'|format(p.price) }}</span>
+        <span class="badge badge-{{ level }}">
+          {% if level == 'in' %}In stock · {{ p.stock }}
+          {% elif level == 'low' %}Low · {{ p.stock }} left
+          {% else %}Out of stock{% endif %}
+        </span>
+      </div>
+    </div>
+  </a>
+</li>

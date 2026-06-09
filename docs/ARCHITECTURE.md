@@ -55,6 +55,40 @@ to reason about.
 - **Iterative loop, not recursion.** The original `import elecshop` /
   `import purchase` "looping" is replaced by plain `while` loops.
 
+## Two front-ends, one core
+
+The project ships **two interchangeable presentation layers** over the *same*
+business logic — nothing in `services/`, `repositories.py`, `security.py` or
+`validation.py` is duplicated:
+
+```
+        ┌──────────────────────┐        ┌──────────────────────┐
+        │  ui/  (terminal)     │        │  web/  (FastAPI)     │
+        │  Rich console        │        │  Jinja2 + HTTP       │
+        └──────────┬───────────┘        └──────────┬───────────┘
+                   └──────────────┬─────────────────┘
+                                  ▼
+                    services/ · repositories.py
+                 security.py · validation.py · models.py
+                                  ▼
+                            MySQL database
+```
+
+| Concern | Terminal (`ui/`, `app.py`) | Web (`web/`) |
+| --- | --- | --- |
+| Input validation | `validation.py` (shared) | `validation.py` (shared) |
+| Auth / passwords | `services.auth` + `security.py` (shared) | same |
+| Sessions | n/a (single process) | signed cookie sessions (Starlette) |
+| CSRF | n/a | per-session token on every form |
+| "Loading" / states | Rich spinners & panels | skeleton/spinner CSS, empty/error states |
+| DB connection | one per process | **one per request** (`get_services` dependency) |
+
+The web layer adds only *web-specific* concerns — request/response, sessions,
+CSRF, security headers (CSP, `X-Frame-Options`, …) and HTML rendering. Because
+the data layer is injected (`get_services`), the entire web app is tested with
+the same in-memory fakes as the services, **without a database** (see
+`tests/test_web.py`).
+
 ## Request flow example — *Purchase an item*
 
 1. `app._purchase()` validates the product number via `ui.prompts.ask`.

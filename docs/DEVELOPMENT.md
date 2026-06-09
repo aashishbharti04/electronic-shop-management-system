@@ -74,5 +74,7 @@ fakes, so `pytest` runs anywhere — including CI — without a database.
 | --- | --- |
 | Recreate schema + demo data | `python -m elecshop --init-db` |
 | Schema only (no demo data) | `python -m elecshop --init-db --no-seed` |
+| Run the web app | `pip install -e ".[web]"` then `python -m elecshop --serve` |
+| Web auto-reload (dev) | `python -m elecshop --serve --reload` |
 | Build distributables | `python -m build` |
 | Install the `elecshop` command | `pip install -e .` then `elecshop` |

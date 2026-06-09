@@ -1,0 +1,44 @@
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="/" aria-label="{{ shop_name }} home">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">{{ shop_name }}</span>
+    </a>
+
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"
+            aria-controls="primary-nav" data-nav-toggle>
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav id="primary-nav" class="nav-links" aria-label="Primary">
+      <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Catalogue</a>
+      {% if user %}
+        <a href="/stock" {% if request.url.path == '/stock' %}aria-current="page"{% endif %}>Manage stock</a>
+        <a href="/account" {% if request.url.path == '/account' %}aria-current="page"{% endif %}>Account</a>
+      {% endif %}
+
+      <form action="/theme" method="post" class="theme-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="next" value="{{ request.url.path }}" />
+        <input type="hidden" name="theme" value="{{ 'light' if theme == 'dark' else 'dark' }}" />
+        <button type="submit" class="btn btn-ghost btn-icon" title="Switch theme"
+                aria-label="Switch to {{ 'light' if theme == 'dark' else 'dark' }} mode">
+          {{ '🌙' if theme == 'dark' else '☀️' }}
+        </button>
+      </form>
+
+      {% if user %}
+        <span class="nav-user" title="Signed in as {{ user.name }}">
+          {{ user.name }}{% if user.is_employee %} <span class="badge badge-accent">staff</span>{% endif %}
+        </span>
+        <form action="/logout" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+      {% else %}
+        <a href="/login" class="btn btn-ghost">Sign in</a>
+        <a href="/register" class="btn btn-primary">Create account</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

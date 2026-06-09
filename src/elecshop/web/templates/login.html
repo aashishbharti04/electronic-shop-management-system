@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block description %}Sign in to {{ shop_name }}.{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to purchase items and manage your account.</p>
+
+    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+    <div class="role-tabs" role="tablist" aria-label="Account type">
+      <button class="role-tab" role="tab" data-role-tab="user"
+              aria-selected="{{ 'true' if role != 'employee' else 'false' }}">User</button>
+      <button class="role-tab" role="tab" data-role-tab="employee"
+              aria-selected="{{ 'true' if role == 'employee' else 'false' }}">Employee</button>
+    </div>
+
+    <form action="/login" method="post" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next" value="{{ next }}" />
+      <input type="hidden" name="role" value="{{ role }}" data-role-input />
+
+      <div class="field">
+        <label for="code"><span data-role-label>{{ 'Employee' if role == 'employee' else 'User' }}</span> code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="username"
+               pattern="\d{4}" maxlength="4" placeholder="4 digits"
+               value="{{ code|default('') }}" required autofocus />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               minlength="8" placeholder="Your password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" data-buy>
+        <span class="btn-label">Sign in</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <p class="auth-alt">New here? <a href="/register">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -8,9 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Web frontend (`elecshop.web`):** a responsive, server-rendered web app built
+  with **FastAPI + Jinja2** over the *same* service layer as the CLI (no business
+  logic duplicated). Run with `python -m elecshop --serve`, `elecshop-web`, or
+  `python -m elecshop.web`.
+  - Full feature parity: catalogue + search, user/employee login & registration,
+    purchasing, account management and admin-secret-gated stock management.
+  - **Premium UI/UX:** a CSS design-system with **light/dark** themes (persisted),
+    responsive mobile→desktop layouts, loading spinners, skeleton/empty/error
+    states and smooth, `prefers-reduced-motion`-aware animations.
+  - **Accessibility:** semantic landmarks, skip link, focus-visible styling,
+    ARIA labels and live regions for flash messages.
+  - **SEO:** server-rendered HTML with per-page `<title>`/description, Open Graph
+    tags and canonical URLs.
+  - **Security:** signed session cookies, **per-form CSRF tokens**, a strict
+    **Content-Security-Policy**, `X-Frame-Options`/`nosniff`/`Referrer-Policy`
+    headers, open-redirect guards and Jinja2 auto-escaping (XSS-safe).
+  - `tests/test_web.py` exercises the routes via Starlette's `TestClient` with the
+    in-memory fakes — **no MySQL required**, same as the service tests.
+  - New optional extra `pip install -e ".[web]"` / `requirements-web.txt`.
 - **Docker support:** production `Dockerfile` (slim base, non-root user, cached
-  dependency layer), `.dockerignore`, and a `docker-compose.yml` that runs the
-  app alongside a health-checked MySQL 8 database.
+  dependency layer, web extra), `.dockerignore`, and a `docker-compose.yml` that
+  runs the CLI, the **web** frontend and a health-checked MySQL 8 database.
 
 ### Fixed
 - **Docs:** install instructions only installed dependencies, never the

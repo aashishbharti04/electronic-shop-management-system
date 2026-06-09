@@ -2,7 +2,7 @@
 
 # ⚡ Electronic Shop Management System
 
-**A secure, modular, terminal-based inventory & sales manager for electronics retailers.**
+**A secure, modular inventory & sales manager for electronics retailers — with both a polished terminal UI and a modern web app, over one shared Python core.**
 
 [![CI](https://github.com/aashishbharti04/electronic-shop-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/aashishbharti04/electronic-shop-management-system/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -36,6 +36,7 @@ features, but secure, tested, themed and maintainable.
 - 🛡️ **SQL-injection-proof** — every query is parameterised.
 - ✅ **Input validation** everywhere — bad input re-prompts instead of crashing.
 - 🎨 **Premium terminal UI** (powered by [Rich](https://github.com/Textualize/rich)) with **Dark & Light themes**, loading spinners, and empty / error / success states.
+- 🌐 **Modern web app** (FastAPI + Jinja2) over the **same** service layer — responsive, accessible, dark/light, server-rendered for great SEO, with session auth, **CSRF protection** and a strict **Content-Security-Policy**.
 - ⚙️ **12-factor config** — all secrets via environment variables / `.env`.
 - 🧪 **Tested** (pytest) and **linted** (ruff + black), with **CI** on every push.
 
@@ -43,9 +44,17 @@ features, but secure, tested, themed and maintainable.
 
 > _Screenshots/GIFs of the running app go here. Place images under `docs/assets/`._
 
+**Terminal app**
+
 | Main Menu | Catalogue (Dark) | Purchase Flow |
 | --- | --- | --- |
 | _`docs/assets/main-menu.png`_ | _`docs/assets/catalogue-dark.png`_ | _`docs/assets/purchase.png`_ |
+
+**Web app**
+
+| Catalogue (Dark) | Product / Buy | Manage Stock (Light) |
+| --- | --- | --- |
+| _`docs/assets/web-catalogue-dark.png`_ | _`docs/assets/web-product.png`_ | _`docs/assets/web-stock-light.png`_ |
 
 ## 🚀 Installation Guide
 
@@ -101,6 +110,33 @@ python -m elecshop --version
 > 🔑 The **admin secret** (default `change-me`, set via `ADMIN_SECRET`) guards
 > privileged actions: registering employees, adding stock and adding products.
 
+## 🌐 Web App
+
+Prefer a browser? The same features are available as a responsive web app built
+with **FastAPI + Jinja2**, sharing the identical service layer (no logic is
+duplicated).
+
+```bash
+# Install the optional web dependencies
+pip install -e ".[web]"          # or: pip install -r requirements-web.txt
+
+# Make sure the database is initialised, then start the server
+python -m elecshop --init-db
+python -m elecshop --serve        # → http://127.0.0.1:8000
+#   equivalent: elecshop-web   ·   python -m elecshop.web
+```
+
+The web app provides the full catalogue, login/registration (user & employee),
+purchasing, account management and admin-gated stock management — with:
+
+- **Light/Dark mode** toggle (persisted), responsive layouts for mobile → desktop.
+- **Accessibility**: semantic landmarks, skip link, focus styles, ARIA labels,
+  `prefers-reduced-motion` support.
+- **Loading & empty/error states**, skeleton-style spinners, smooth animations.
+- **Security**: signed session cookies, **per-form CSRF tokens**, a strict
+  **Content-Security-Policy**, `X-Frame-Options`, `nosniff`, and Jinja2
+  auto-escaping (XSS-safe). Set a stable `SESSION_SECRET` in production.
+
 ## ⚙️ Configuration Guide
 
 All settings come from environment variables (see [`.env.example`](.env.example)):
@@ -117,6 +153,10 @@ All settings come from environment variables (see [`.env.example`](.env.example)
 | `SHOP_NAME` | `SSA Electronics` | Branding in header/footer |
 | `CURRENCY` | `Rs` | Currency label |
 | `DEBUG` | `false` | Verbose output |
+| `SESSION_SECRET` | _(ephemeral)_ | **Web:** signing key for session cookies — set a stable random value in production |
+| `SESSION_HTTPS` | `false` | **Web:** mark session cookies `Secure` (HTTPS only) |
+| `WEB_HOST` | `127.0.0.1` | **Web:** server bind host |
+| `WEB_PORT` | `8000` | **Web:** server port |
 
 ## ☁️ Deployment Guide
 

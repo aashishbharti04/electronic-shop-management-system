@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block description %}Something went wrong.{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <p class="error-code" aria-hidden="true">{{ code }}</p>
+  <h1>{% if code == 404 %}Page not found{% else %}Something went wrong{% endif %}</h1>
+  <p class="muted">{{ message }}</p>
+  <a href="/" class="btn btn-primary btn-lg">Back to catalogue</a>
+</section>
+{% endblock %}

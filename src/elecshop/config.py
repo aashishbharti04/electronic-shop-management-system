@@ -59,6 +59,13 @@ class AppConfig:
     shop_name: str = os.getenv("SHOP_NAME", "SSA Electronics")
     currency: str = os.getenv("CURRENCY", "Rs")
     debug: bool = _get_bool("DEBUG", False)
+    # Web frontend settings (only used by `elecshop.web`).
+    # An empty session_secret means "generate an ephemeral one" — fine for local
+    # dev, but ALWAYS set a stable SESSION_SECRET in production (see .env.example).
+    session_secret: str = os.getenv("SESSION_SECRET", "")
+    session_https_only: bool = _get_bool("SESSION_HTTPS", False)
+    web_host: str = os.getenv("WEB_HOST", "127.0.0.1")
+    web_port: int = int(os.getenv("WEB_PORT", "8000"))
 
     @property
     def project_root(self) -> Path:

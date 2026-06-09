@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block description %}{{ product.name }} (#{{ product.product_no }}) — {{ currency }} {{ '%.2f'|format(product.price) }} at {{ shop_name }}.{% endblock %}
+
+{% set level = 'in' if product.stock > 10 else ('low' if product.stock > 0 else 'out') %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Catalogue</a> <span aria-hidden="true">/</span> <span>{{ product.name }}</span>
+</nav>
+
+<article class="product-detail card">
+  <div class="product-detail-media" aria-hidden="true">{{ product.name[0]|upper }}</div>
+
+  <div class="product-detail-info">
+    <h1>{{ product.name }}</h1>
+    <p class="product-no">Product #{{ product.product_no }}</p>
+
+    <div class="price-row">
+      <span class="price price-lg">{{ currency }} {{ '%.2f'|format(product.price) }}</span>
+      <span class="badge badge-{{ level }}">
+        {% if level == 'in' %}In stock · {{ product.stock }} units
+        {% elif level == 'low' %}Low stock · {{ product.stock }} left
+        {% else %}Out of stock{% endif %}
+      </span>
+    </div>
+
+    {% if product.in_stock %}
+      {% if user %}
+        <form action="/purchase/{{ product.product_no }}" method="post" class="purchase-form"
+              data-loading-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <div class="field">
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" inputmode="numeric"
+                   min="1" max="{{ product.stock }}" value="1" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" data-buy>
+            <span class="btn-label">Buy now</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <p class="fine muted">You’ll see an order summary and remaining stock after purchase.</p>
+      {% else %}
+        <div class="cta-card">
+          <p>Please sign in to purchase this item.</p>
+          <a href="/login?next=/product/{{ product.product_no }}" class="btn btn-primary">Sign in to buy</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="cta-card cta-warn">
+        <p>This item is currently out of stock. Check back soon.</p>
+      </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

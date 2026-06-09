@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block description %}Create your {{ shop_name }} account.{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">Join {{ shop_name }} to start purchasing.</p>
+
+    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+    <div class="role-tabs" role="tablist" aria-label="Account type">
+      <button class="role-tab" role="tab" data-role-tab="user"
+              aria-selected="{{ 'true' if role != 'employee' else 'false' }}">User</button>
+      <button class="role-tab" role="tab" data-role-tab="employee"
+              aria-selected="{{ 'true' if role == 'employee' else 'false' }}">Employee</button>
+    </div>
+
+    <form action="/register" method="post" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="role" value="{{ role }}" data-role-input />
+
+      <div class="field">
+        <label for="code"><span data-role-label>{{ 'Employee' if role == 'employee' else 'User' }}</span> code</label>
+        <input id="code" name="code" inputmode="numeric" pattern="\d{4}" maxlength="4"
+               placeholder="Choose 4 digits" value="{{ values.code|default('') }}" required />
+      </div>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" placeholder="e.g. Asha Sharma"
+               value="{{ values.name|default('') }}" required />
+      </div>
+
+      <div class="user-only" data-user-only>
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" name="city" autocomplete="address-level2" placeholder="Your city"
+                 value="{{ values.city|default('') }}" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" inputmode="numeric" autocomplete="tel"
+                 placeholder="7–15 digits" value="{{ values.phone|default('') }}" />
+        </div>
+      </div>
+
+      <div class="employee-only" data-employee-only hidden>
+        <div class="field">
+          <label for="admin_secret">Admin secret</label>
+          <input id="admin_secret" name="admin_secret" type="password"
+                 placeholder="Required to register staff" autocomplete="off" />
+          <p class="fine muted">Employee accounts require the shop’s admin secret.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 minlength="8" placeholder="Min 8 characters" required />
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password"
+                 minlength="8" placeholder="Re-enter password" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" data-buy>
+        <span class="btn-label">Create account</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <p class="auth-alt">Already have an account? <a href="/login">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}
